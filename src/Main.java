@@ -1,0 +1,218 @@
+// Introduction to Graphics
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Timer;
+
+public class DrawingFrame extends JFrame {
+    DrawingPanel panel;
+
+    public DrawingFrame() {
+        panel = (new DrawingPanel());
+        add(panel);
+    }
+}
+
+
+void main() {
+
+    DrawingFrame frame = new DrawingFrame();
+
+    frame.setTitle("Demo");
+    frame.setSize(700,700);
+    frame.setLocationRelativeTo(null);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setVisible(true);
+
+}
+
+class DrawingPanel extends JPanel {
+
+    Point mousePt;
+
+    int[] trafficLightFlag = {0,2};
+    int trafficUpdate = 0;
+
+    ArrayList<car> liveCars = new ArrayList<car>();
+
+    public DrawingPanel() {
+
+        // I want to create timers that update the two traffic lights
+        Timer testTimer = new Timer();
+        TimerTask traffic = new trafficLightUpdate();
+
+        testTimer.schedule(traffic, 2000, 100);
+
+        addMouseListener(new mouseDetect() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int pressed = e.getButton();
+
+                liveCars.add(new car(pressed));
+
+                // 1 and 3 -> two states of entity "car", one for up, one for down
+                if (pressed == 1){
+                    System.out.println("left mouse");
+                } else if (pressed == 3) {
+                    System.out.println("right mouse");
+                }
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mousePt = e.getPoint();
+            }
+        });
+
+        addMouseWheelListener(new wheelDetect() {
+            @Override
+            public void mouseWheelMoved(MouseWheelEvent e) {}
+        });
+
+        addMouseMotionListener(new moveDetect() {
+            @Override
+            public void mouseDragged(MouseEvent e) {}
+        });
+
+    }
+
+    @Override protected void paintComponent(Graphics g){
+        super.paintComponent(g);
+
+        Graphics2D graphics = (Graphics2D) g;
+
+        graphics.setStroke(new BasicStroke(25));
+        graphics.setColor(Color.LIGHT_GRAY);
+
+        graphics.drawLine(0,350,800,350);
+        graphics.drawLine(350,0,350,700);
+
+        graphics.setStroke(new BasicStroke(1));
+        graphics.setColor(Color.BLACK);
+
+        drawTrafficLight(graphics,200 ,100, trafficLightFlag, 60, 0);
+
+        drawTrafficLight(graphics,500 ,420, trafficLightFlag, 60, 1);
+
+        // Pick Random Car Colours? Cute but not important
+        graphics.setColor(Color.RED);
+        for (car liveCar: liveCars){
+            graphics.fillRect(liveCar.coords[0],liveCar.coords[1],10,20);
+        }
+    }
+
+    void drawTrafficLight(Graphics2D g, int x, int y, int[] trafficLightFlag, int scale, int id){
+
+        g.setColor(Color.BLACK);
+        g.fillRect(x,y, scale,scale*3);
+
+        g.setColor(Color.GRAY);
+        if (trafficLightFlag[id] < 2){
+            g.setColor(Color.RED);
+        }
+
+        g.fillOval(x + (scale/10), y + (scale/10), (int)(scale*0.8), (int)(scale*0.8));
+
+
+        g.setColor(Color.GRAY);
+        if (trafficLightFlag[id]%2 == 1){
+            g.setColor(Color.YELLOW);
+        }
+
+        g.fillOval(x + (scale/10), y + scale, (int)(scale*0.8), (int)(scale*0.8));
+
+        g.setColor(Color.GRAY);
+        if (trafficLightFlag[id] == 2){
+            g.setColor(Color.GREEN);
+        }
+
+        g.fillOval(x + (scale/10), y + 19*(scale/10), (int)(scale*0.8), (int)(scale*0.8));
+
+    }
+
+    public static class car{
+
+        int id;
+
+        int[] coords = new int[2];
+
+        car(int id){
+            this.id = id;
+
+            if (id == 1){
+                coords[0] = 100;
+                coords[1] = 100;
+            } else if (id == 3) {
+                coords[0] = 400;
+                coords[1] = 400;
+            }
+        }
+
+    }
+
+    public class trafficLightUpdate extends TimerTask {
+
+        trafficLightUpdate(){
+
+        }
+
+        public void run() {
+
+            for(car liveCar: liveCars){
+                if (liveCar.id == 1){
+                    // logic for a car going left to right
+                }
+                else if (liveCar.id == 3){
+                    // logic for a car going top to bottom
+                }
+            }
+
+            trafficUpdate += 1;
+
+            if (trafficUpdate == 49) {
+                for (int i = 0; i < 2; i++) {
+                    trafficLightFlag[i] += 1;
+                    trafficLightFlag[i] %= 4;
+                }
+                trafficUpdate = 0;
+            }
+
+            repaint();
+        }
+    }
+}
+
+public class mouseDetect implements MouseListener{
+
+    @Override
+    public void mouseClicked(MouseEvent e) { }
+
+    @Override
+    public void mouseEntered(MouseEvent e) { }
+
+    @Override
+    public void mouseExited(MouseEvent e) { }
+
+    @Override
+    public void mousePressed(MouseEvent e) { }
+
+    @Override
+    public void mouseReleased(MouseEvent e) { }
+
+}
+
+public class wheelDetect implements MouseWheelListener{
+
+    @Override
+    public void mouseWheelMoved(MouseWheelEvent e) { }
+}
+
+public class moveDetect implements MouseMotionListener{
+
+    @Override
+    public void mouseDragged(MouseEvent mouseEvent) { }
+
+    @Override
+    public void mouseMoved(MouseEvent mouseEvent) { }
+}
+
