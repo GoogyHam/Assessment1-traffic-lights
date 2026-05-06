@@ -51,11 +51,6 @@ class DrawingPanel extends JPanel {
                 liveCars.add(new car(pressed));
 
                 // 1 and 3 -> two states of entity "car", one for up, one for down
-                if (pressed == 1){
-                    System.out.println("left mouse");
-                } else if (pressed == 3) {
-                    System.out.println("right mouse");
-                }
             }
 
             @Override
@@ -90,14 +85,21 @@ class DrawingPanel extends JPanel {
         graphics.setStroke(new BasicStroke(1));
         graphics.setColor(Color.BLACK);
 
-        drawTrafficLight(graphics,200 ,100, trafficLightFlag, 60, 0);
+        drawTrafficLight(graphics,200 ,250, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,450 ,250, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,200 ,370, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,450 ,370, trafficLightFlag, 10, 0);
 
-        drawTrafficLight(graphics,500 ,420, trafficLightFlag, 60, 1);
+        drawTrafficLight(graphics,300 ,200, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,370 ,200, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,300 ,420, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,370 ,420, trafficLightFlag, 10, 1);
 
         // Pick Random Car Colours? Cute but not important
         graphics.setColor(Color.RED);
+
         for (car liveCar: liveCars){
-            graphics.fillRect(liveCar.coords[0],liveCar.coords[1],10,20);
+            graphics.fillRect(liveCar.coords[0],liveCar.coords[1],40 - liveCar.id*10,liveCar.id*10);
         }
     }
 
@@ -140,11 +142,11 @@ class DrawingPanel extends JPanel {
             this.id = id;
 
             if (id == 1){
-                coords[0] = 100;
-                coords[1] = 100;
+                coords[0] = 10;
+                coords[1] = 350;
             } else if (id == 3) {
-                coords[0] = 400;
-                coords[1] = 400;
+                coords[0] = 350;
+                coords[1] = 10;
             }
         }
 
@@ -158,12 +160,28 @@ class DrawingPanel extends JPanel {
 
         public void run() {
 
-            for(car liveCar: liveCars){
+            car liveCar;
+
+            for (int pos = 0; pos < liveCars.toArray().length; pos++) {
+
+                liveCar = liveCars.get(pos);
+
                 if (liveCar.id == 1){
+
+                    liveCar.coords[0] += 5;
                     // logic for a car going left to right
                 }
                 else if (liveCar.id == 3){
+
+                    liveCar.coords[1] += 5;
                     // logic for a car going top to bottom
+                }
+
+                if (liveCar.coords[0] > 800 || liveCar.coords[1] > 800){
+                    liveCars.remove(pos);
+                    pos -= 1;
+
+                    System.out.println(liveCars.toArray().length);
                 }
             }
 
