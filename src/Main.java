@@ -33,7 +33,7 @@ class DrawingPanel extends JPanel {
     int[] trafficLightFlag = {0,2};
     int trafficUpdate = 0;
 
-    ArrayList<car> liveCars = new ArrayList<car>();
+    ArrayList<car> liveCars = new ArrayList<>();
 
     public DrawingPanel() {
 
@@ -41,7 +41,7 @@ class DrawingPanel extends JPanel {
         Timer testTimer = new Timer();
         TimerTask traffic = new trafficLightUpdate();
 
-        testTimer.schedule(traffic, 2000, 100);
+        testTimer.schedule(traffic, 0, 10);
 
         addMouseListener(new mouseDetect() {
             @Override
@@ -76,7 +76,7 @@ class DrawingPanel extends JPanel {
 
         Graphics2D graphics = (Graphics2D) g;
 
-        graphics.setStroke(new BasicStroke(25));
+        graphics.setStroke(new BasicStroke(30));
         graphics.setColor(Color.LIGHT_GRAY);
 
         graphics.drawLine(0,350,800,350);
@@ -85,15 +85,15 @@ class DrawingPanel extends JPanel {
         graphics.setStroke(new BasicStroke(1));
         graphics.setColor(Color.BLACK);
 
-        drawTrafficLight(graphics,200 ,250, trafficLightFlag, 10, 0);
-        drawTrafficLight(graphics,450 ,250, trafficLightFlag, 10, 0);
-        drawTrafficLight(graphics,200 ,370, trafficLightFlag, 10, 0);
-        drawTrafficLight(graphics,450 ,370, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,315 ,220, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,375 ,220, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,315 ,450, trafficLightFlag, 10, 0);
+        drawTrafficLight(graphics,375 ,450, trafficLightFlag, 10, 0);
 
-        drawTrafficLight(graphics,300 ,200, trafficLightFlag, 10, 1);
-        drawTrafficLight(graphics,370 ,200, trafficLightFlag, 10, 1);
-        drawTrafficLight(graphics,300 ,420, trafficLightFlag, 10, 1);
-        drawTrafficLight(graphics,370 ,420, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,240 ,295, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,240 ,375, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,450 ,295, trafficLightFlag, 10, 1);
+        drawTrafficLight(graphics,450 ,375, trafficLightFlag, 10, 1);
 
         // Pick Random Car Colours? Cute but not important
         graphics.setColor(Color.RED);
@@ -136,6 +136,8 @@ class DrawingPanel extends JPanel {
 
         int id;
 
+        boolean move;
+
         int[] coords = new int[2];
 
         car(int id){
@@ -164,16 +166,48 @@ class DrawingPanel extends JPanel {
 
             for (int pos = 0; pos < liveCars.toArray().length; pos++) {
 
+
                 liveCar = liveCars.get(pos);
+                liveCar.move = true;
 
                 if (liveCar.id == 1){
+                    if (trafficLightFlag[1] < 2){
+                        if(liveCar.coords[0] >= 270 && liveCar.coords[0] <= 300){
+                            liveCar.move = false;
+                            break;
+                        }
 
-                    liveCar.coords[0] += 5;
+                        for (car collisionCheck : liveCars) {
+                            if (collisionCheck.coords[0] - (liveCar.coords[0] + 30) < 10 && collisionCheck.coords[0] - (liveCar.coords[0] + 30) > 0){
+                                liveCar.move = false;
+                                break;
+                            }
+
+                        }
+                    }
+                    if (liveCar.move) {
+                        liveCar.coords[0] += 1;
+                    }
                     // logic for a car going left to right
                 }
                 else if (liveCar.id == 3){
 
-                    liveCar.coords[1] += 5;
+                    if (trafficLightFlag[0] < 2){
+                        if(liveCar.coords[1] >= 270 && liveCar.coords[1] <= 300){
+                            liveCar.move = false;
+                            break;
+                        }
+
+                        for (car collisionCheck : liveCars) {
+                            if (collisionCheck.coords[1] - (liveCar.coords[1] + 30) < 10 && collisionCheck.coords[1] - (liveCar.coords[1] + 30) > 0){
+                                liveCar.move = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (liveCar.move) {
+                        liveCar.coords[1] += 1;
+                    }
                     // logic for a car going top to bottom
                 }
 
@@ -187,7 +221,7 @@ class DrawingPanel extends JPanel {
 
             trafficUpdate += 1;
 
-            if (trafficUpdate == 49) {
+            if (trafficUpdate == 499) {
                 for (int i = 0; i < 2; i++) {
                     trafficLightFlag[i] += 1;
                     trafficLightFlag[i] %= 4;
